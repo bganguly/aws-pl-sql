@@ -10,6 +10,16 @@ print_recovery_hint() {
 
 trap 'print_recovery_hint' INT
 
+print_attention_banner() {
+  # Amber warning color (#D97706), similar to high-visibility CLI warnings.
+  local color='\033[38;2;217;119;6m'
+  local bold='\033[1m'
+  local reset='\033[0m'
+
+  printf "\n${bold}${color}==> Heads-up:${reset}${color} Oracle RDS provisioning usually takes 15-40+ minutes.${reset}\n"
+  printf "${color}==> Avoid Ctrl-C unless needed. If interrupted, rerun ./scripts/infra-up.sh.${reset}\n\n"
+}
+
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 INFRA_DIR="$ROOT_DIR/infra"
 
@@ -23,8 +33,8 @@ else
 fi
 
 echo "Using allowed_cidr=$ALLOWED_CIDR"
-echo "Starting Terraform apply for RDS Oracle. Provisioning commonly takes 15-40+ minutes."
-echo "Avoid Ctrl-C unless necessary."
+
+print_attention_banner
 
 cd "$INFRA_DIR"
 terraform init
